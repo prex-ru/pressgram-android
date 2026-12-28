@@ -1,0 +1,55 @@
+name: Pressgram Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [pressgram/build-stand, pressgram/develop]
+permissions:
+  contents: read
+concurrency:
+  group: pressgram-android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  debug:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          submodules: false
+          lfs: false
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Compare with Element X and verify Gradle
+        run: |
+          bash tools/pressgram/verify-source.sh | tee "$RUNNER_TEMP/sources.txt"
+          echo "423cb469ccc0ecc31f0e4e1c309976198ccb734cdcbb7029d4bda0f18f57e8d9  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0'
+        shell: bash
+      - name: Test and assemble without Firebase or store keys
+        run: |
+          ./gradlew --no-configuration-cache --max-workers=3 \
+            :libraries:communityregistry:impl:testDebugUnitTest \
+            :libraries:communityregistry:impl:testReleaseUnitTest \
+            :features:enterprise:impl-foss:testDebugUnitTest \
+            :features:roomdetails:impl:testDebugUnitTest --tests '*RoomDetailsStateTest' \
+            :features:login:impl:testDebugUnitTest --tests '*OnboardingViewTest' \
+              --tests '*OnBoardingPresenterTest' --tests '*ServerDetailPresenterTest' \
+            :app:assembleFdroidDebug
+      - name: Inspect the actual ARM64 APK
+        run: |
+          dir=app/build/outputs/apk/fdroid/debug
+          python3 tools/pressgram/verify-apk.py "$dir/app-fdroid-arm64-v8a-debug.apk" > "$dir/SHA256SUMS"
+          cp "$RUNNER_TEMP/sources.txt" "$dir/sources.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: Pressgram-Android-dev-${{ github.sha }}
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            app/build/outputs/apk/fdroid/debug/app-fdroid-arm64-v8a-debug.apk
+            app/build/outputs/apk/fdroid/debug/SHA256SUMS
+            app/build/outputs/apk/fdroid/debug/sources.txt
