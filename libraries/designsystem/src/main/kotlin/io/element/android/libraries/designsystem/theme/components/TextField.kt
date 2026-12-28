@@ -29,9 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -59,10 +57,8 @@ fun TextField(
     label: String? = null,
     supportingText: String? = null,
     placeholder: String? = null,
-    placeholderStyle: TextStyle? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(4.dp),
     validity: TextFieldValidity = TextFieldValidity.None,
     enabled: Boolean = true,
     readOnly: Boolean = false,
@@ -99,10 +95,8 @@ fun TextField(
             enabled = enabled,
             isFocused = isFocused,
             validity = validity,
-            shape = shape,
             leadingIcon = leadingIcon,
             placeholder = placeholder,
-            placeholderStyle = placeholderStyle,
             isTextEmpty = value.isEmpty(),
             innerTextField = innerTextField,
             trailingIcon = trailingIcon,
@@ -119,10 +113,8 @@ fun TextField(
     label: String? = null,
     supportingText: String? = null,
     placeholder: String? = null,
-    placeholderStyle: TextStyle? = null,
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
-    shape: Shape = RoundedCornerShape(4.dp),
     validity: TextFieldValidity? = null,
     enabled: Boolean = true,
     readOnly: Boolean = false,
@@ -159,10 +151,8 @@ fun TextField(
             enabled = enabled,
             isFocused = isFocused,
             validity = validity,
-            shape = shape,
             leadingIcon = leadingIcon,
             placeholder = placeholder,
-            placeholderStyle = placeholderStyle,
             isTextEmpty = value.text.isEmpty(),
             innerTextField = innerTextField,
             trailingIcon = trailingIcon,
@@ -178,9 +168,7 @@ private fun DecorationBox(
     readOnly: Boolean,
     isFocused: Boolean,
     validity: TextFieldValidity?,
-    shape: Shape,
     placeholder: String?,
-    placeholderStyle: TextStyle?,
     isTextEmpty: Boolean,
     supportingText: String?,
     leadingIcon: @Composable (() -> Unit)?,
@@ -200,8 +188,7 @@ private fun DecorationBox(
             enabled = enabled,
             readOnly = readOnly,
             isFocused = isFocused,
-            isError = validity == TextFieldValidity.Invalid,
-            shape = shape,
+            isError = validity == TextFieldValidity.Invalid
         ) {
             Row(modifier = Modifier.padding(16.dp)) {
                 if (leadingIcon != null) {
@@ -213,10 +200,9 @@ private fun DecorationBox(
                 Box(modifier = Modifier.weight(1f)) {
                     if (placeholder != null && isTextEmpty) {
                         Text(
-                            modifier = Modifier.align(Alignment.CenterStart),
                             text = placeholder,
                             color = ElementTheme.colors.textSecondary,
-                            style = placeholderStyle ?: ElementTheme.typography.fontBodyLgRegular,
+                            style = ElementTheme.typography.fontBodyLgRegular,
                         )
                     }
                     innerTextField()
@@ -242,11 +228,10 @@ private fun TextFieldContainer(
     readOnly: Boolean,
     isFocused: Boolean,
     isError: Boolean,
-    shape: Shape,
     content: @Composable () -> Unit
 ) {
     Surface(
-        shape = shape,
+        shape = RoundedCornerShape(4.dp),
         border = if (readOnly) {
             null
         } else {

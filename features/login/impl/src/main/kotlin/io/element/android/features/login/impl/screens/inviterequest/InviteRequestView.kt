@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +50,6 @@ import io.element.android.libraries.designsystem.theme.components.Button
 import io.element.android.libraries.designsystem.theme.components.Icon
 import io.element.android.libraries.designsystem.theme.components.Scaffold
 import io.element.android.libraries.designsystem.theme.components.Text
-import io.element.android.libraries.designsystem.theme.components.TextField
 import io.element.android.libraries.designsystem.theme.components.TopAppBar
 import io.element.android.libraries.designsystem.R as DesignSystemR
 
@@ -127,9 +127,10 @@ private fun InviteRequestForm(
                 color = ElementTheme.colors.textSecondary,
             )
             Spacer(Modifier.height(8.dp))
-            TextField(
+            OutlinedTextField(
                 value = state.email,
                 onValueChange = { state.eventSink(InviteRequestEvents.SetEmail(it)) },
+                textStyle = ElementTheme.typography.fontBodyLgRegular,
                 enabled = !state.isSubmitting,
                 shape = RoundedCornerShape(16.dp),
                 singleLine = true,
@@ -146,9 +147,10 @@ private fun InviteRequestForm(
                 color = ElementTheme.colors.textSecondary,
             )
             Spacer(Modifier.height(8.dp))
-            TextField(
+            OutlinedTextField(
                 value = state.message,
                 onValueChange = { state.eventSink(InviteRequestEvents.SetMessage(it)) },
+                textStyle = ElementTheme.typography.fontBodyLgRegular,
                 enabled = !state.isSubmitting,
                 shape = RoundedCornerShape(16.dp),
                 minLines = 6,

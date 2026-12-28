@@ -42,6 +42,7 @@ jobs:
         run: |
           dir=app/build/outputs/apk/fdroid/debug
           python3 tools/pressgram/verify-apk.py "$dir/app-fdroid-arm64-v8a-debug.apk" > "$dir/SHA256SUMS"
+          python3 tools/pressgram/compare-release.py "$dir/app-fdroid-arm64-v8a-debug.apk" > "$dir/matrix-sdk.txt"
           cp "$RUNNER_TEMP/sources.txt" "$dir/sources.txt"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -53,3 +54,4 @@ jobs:
             app/build/outputs/apk/fdroid/debug/app-fdroid-arm64-v8a-debug.apk
             app/build/outputs/apk/fdroid/debug/SHA256SUMS
             app/build/outputs/apk/fdroid/debug/sources.txt
+            app/build/outputs/apk/fdroid/debug/matrix-sdk.txt

@@ -18,6 +18,7 @@ paths=(
     features/messages features/call features/roomdetails features/securebackup features/verifysession
     services/analytics services/analyticsproviders gradle/libs.versions.toml gradle/wrapper
     app/src/main/AndroidManifest.xml
+    libraries/designsystem/src/main/kotlin/io/element/android/libraries/designsystem/theme/components/TextField.kt
 )
 git diff --no-ext-diff --no-textconv --exit-code --stat "$base" -- "${paths[@]}"
 if [[ -n $(git ls-files --others --exclude-standard -- "${paths[@]}") ]]; then
