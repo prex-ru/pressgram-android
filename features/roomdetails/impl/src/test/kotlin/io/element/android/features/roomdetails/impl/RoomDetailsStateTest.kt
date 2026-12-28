@@ -15,24 +15,24 @@ import org.junit.Test
 
 class RoomDetailsStateTest {
     @Test
-    fun `room not public not encrypted should have no badges`() {
+    fun `room not public not encrypted should have not encrypted badge`() {
         val sut = aRoomDetailsState(
             isPublic = false,
             isEncrypted = false,
         )
         assertThat(sut.roomBadges).isEqualTo(
-            persistentListOf<RoomBadge>()
+            persistentListOf(RoomBadge.NOT_ENCRYPTED)
         )
     }
 
     @Test
-    fun `room public not encrypted should have only public badge`() {
+    fun `room public not encrypted should have not encrypted and public badges`() {
         val sut = aRoomDetailsState(
             isPublic = true,
             isEncrypted = false,
         )
         assertThat(sut.roomBadges).isEqualTo(
-            persistentListOf(RoomBadge.PUBLIC)
+            persistentListOf(RoomBadge.NOT_ENCRYPTED, RoomBadge.PUBLIC)
         )
     }
 
@@ -66,7 +66,7 @@ class RoomDetailsStateTest {
             roomHistoryVisibility = RoomHistoryVisibility.Shared
         )
         assertThat(sut.roomBadges).isEqualTo(
-            persistentListOf(RoomBadge.PUBLIC)
+            persistentListOf(RoomBadge.NOT_ENCRYPTED, RoomBadge.PUBLIC)
         )
     }
 
