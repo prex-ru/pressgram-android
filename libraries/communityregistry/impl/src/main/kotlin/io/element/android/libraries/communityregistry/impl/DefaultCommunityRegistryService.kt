@@ -14,8 +14,7 @@ import io.element.android.libraries.communityregistry.api.InviteRequestResult
 import io.element.android.libraries.communityregistry.impl.dto.CheckInviteRequestDto
 import io.element.android.libraries.communityregistry.impl.dto.InviteRequestRequestDto
 
-// Real HTTP-backed implementation. Not @ContributesBinding yet — MockCommunityRegistryService
-// is the active binding while dl.pgram.im endpoints are not deployed.
+// Not bound: connecting to a remote registry requires a separate review.
 class DefaultCommunityRegistryService(
     private val apiFactory: CommunityRegistryApiFactory,
 ) : CommunityRegistryService {

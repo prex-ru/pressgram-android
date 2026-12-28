@@ -65,11 +65,19 @@ class OnboardingViewTest {
     }
 
     @Test
+    fun `closed registration never prompts for personal data`() {
+        rule.setOnboardingView(state = anOnBoardingState(canCreateAccount = false, requiresInviteCode = false))
+        rule.onNodeWithText(rule.activity.getString(R.string.screen_onboarding_pressgram_register_open)).assertDoesNotExist()
+        rule.onNodeWithText(rule.activity.getString(R.string.screen_onboarding_pressgram_request_invite)).assertDoesNotExist()
+    }
+
+    @Test
     fun `clicking on register calls the create account callback`() {
         val eventSink = EventsRecorder<OnBoardingEvents>(expectEvents = false)
         ensureCalledOnce { callback ->
             rule.setOnboardingView(
                 state = anOnBoardingState(
+                    canCreateAccount = true,
                     requiresInviteCode = false,
                     eventSink = eventSink,
                 ),

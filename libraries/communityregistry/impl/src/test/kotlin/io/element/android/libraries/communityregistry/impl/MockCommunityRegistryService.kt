@@ -7,7 +7,6 @@
 
 package io.element.android.libraries.communityregistry.impl
 
-import dev.zacsweers.metro.Inject
 import io.element.android.libraries.communityregistry.api.CheckInviteResult
 import io.element.android.libraries.communityregistry.api.CommunityRegistryService
 import io.element.android.libraries.communityregistry.api.CommunityServer
@@ -15,14 +14,7 @@ import io.element.android.libraries.communityregistry.api.InviteRequestResult
 import io.element.android.libraries.communityregistry.api.Registration
 import io.element.android.libraries.communityregistry.api.Visibility
 
-// In-memory data source while dl.pgram.im endpoints are not deployed. Replace with
-// DefaultCommunityRegistryService once the server is live (§10 mocks become the seed
-// data for the real backend). It is wrapped by LoggingCommunityRegistryService, which
-// is the actual @ContributesBinding for CommunityRegistryService.
-//
-// Data mirrors §10 of the pressgram-community-registry spec, with bare hostnames
-// (the mapper for the real API also produces bare hostnames).
-@Inject
+// In-memory fixtures for the registry contract. Never include these in the app.
 class MockCommunityRegistryService : CommunityRegistryService {
     override suspend fun getCommunityServers(): List<CommunityServer> = listOf(
         CommunityServer(

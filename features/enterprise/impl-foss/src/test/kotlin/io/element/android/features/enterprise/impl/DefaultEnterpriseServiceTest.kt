@@ -12,6 +12,7 @@ import app.cash.turbine.test
 import com.google.common.truth.Truth.assertThat
 import io.element.android.compound.colors.SemanticColorsLightDark
 import io.element.android.features.enterprise.api.BugReportUrl
+import io.element.android.libraries.communityregistry.api.BuildConfig as RegistryConfig
 import io.element.android.libraries.communityregistry.api.CommunityServer
 import io.element.android.libraries.communityregistry.api.Registration
 import io.element.android.libraries.communityregistry.test.FakeCommunityRegistryService
@@ -39,7 +40,7 @@ class DefaultEnterpriseServiceTest {
                 getCommunityServersResult = { emptyList() }
             ),
         )
-        assertThat(service.defaultHomeserverList()).containsExactly("https://pgram.im")
+        assertThat(service.defaultHomeserverList()).containsExactly("https://${RegistryConfig.HOMESERVER}")
     }
 
     @Test
@@ -84,7 +85,7 @@ class DefaultEnterpriseServiceTest {
             ),
         )
         advanceUntilIdle()
-        assertThat(service.defaultHomeserverList()).containsExactly("https://pgram.im")
+        assertThat(service.defaultHomeserverList()).containsExactly("https://${RegistryConfig.HOMESERVER}")
     }
 
     @Test
@@ -96,18 +97,22 @@ class DefaultEnterpriseServiceTest {
             ),
         )
         advanceUntilIdle()
-        assertThat(service.defaultHomeserverList()).containsExactly("https://pgram.im")
+        assertThat(service.defaultHomeserverList()).containsExactly("https://${RegistryConfig.HOMESERVER}")
     }
 
     @Test
-    fun `isAllowedToConnectToHomeserver allows everything before whitelist loads`() = runTest {
+    fun `only the configured server is available before loading and on failure`() = runTest {
         val service = createService(
             scope = this,
             communityRegistry = FakeCommunityRegistryService(
                 getServerWhitelistResult = { error("not yet loaded") }
             ),
         )
-        assertThat(service.isAllowedToConnectToHomeserver("https://random.example.org")).isTrue()
+        assertThat(service.isAllowedToConnectToHomeserver("https://random.example.org")).isFalse()
+        advanceUntilIdle()
+        assertThat(service.isAllowedToConnectToHomeserver("https://random.example.org")).isFalse()
+        assertThat(service.isAllowedToConnectToHomeserver(RegistryConfig.HOMESERVER)).isTrue()
+        assertThat(service.isAllowedToConnectToHomeserver("https://matrix.${RegistryConfig.HOMESERVER}/")).isTrue()
     }
 
     @Test
@@ -120,7 +125,12 @@ class DefaultEnterpriseServiceTest {
         )
         advanceUntilIdle()
         assertThat(service.isAllowedToConnectToHomeserver("https://pgram.im")).isTrue()
-        assertThat(service.isAllowedToConnectToHomeserver("https://newsroom.pgram.im")).isTrue()
+        assertThat(service.isAllowedToConnectToHomeserver("https://newsroom.pgram.im")).isFalse()
+        assertThat(service.isAllowedToConnectToHomeserver("https://matrix.pgram.im")).isTrue()
+        assertThat(service.isAllowedToConnectToHomeserver("http://pgram.im")).isFalse()
+        assertThat(service.isAllowedToConnectToHomeserver("https://pgram.im:1234")).isFalse()
+        assertThat(service.isAllowedToConnectToHomeserver("https://user@pgram.im")).isFalse()
+        assertThat(service.isAllowedToConnectToHomeserver("https://pgram.im/path")).isFalse()
         assertThat(service.isAllowedToConnectToHomeserver("https://trusted.example")).isTrue()
         assertThat(service.isAllowedToConnectToHomeserver("https://evil.example")).isFalse()
     }

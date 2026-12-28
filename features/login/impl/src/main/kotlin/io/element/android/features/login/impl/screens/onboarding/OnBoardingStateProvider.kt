@@ -35,6 +35,7 @@ open class OnBoardingStateProvider : PreviewParameterProvider<OnBoardingState> {
                 selectedServerName = "Pressgram",
                 selectedServerFqdn = "pgram.im",
                 selectedServerDescription = "Главный сервер сети. Открытая регистрация для всех журналистов и медиапрофессионалов.",
+                canCreateAccount = true,
                 requiresInviteCode = false,
             ),
             // Pressgram welcome — Token (invitation-only) variant.

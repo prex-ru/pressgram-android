@@ -15,6 +15,7 @@ import dev.zacsweers.metro.SingleIn
 import io.element.android.compound.colors.SemanticColorsLightDark
 import io.element.android.features.enterprise.api.BugReportUrl
 import io.element.android.features.enterprise.api.EnterpriseService
+import io.element.android.libraries.communityregistry.api.BuildConfig as RegistryConfig
 import io.element.android.libraries.communityregistry.api.CommunityRegistryService
 import io.element.android.libraries.core.uri.ensureProtocol
 import io.element.android.libraries.di.annotations.AppCoroutineScope
@@ -34,7 +35,7 @@ class DefaultEnterpriseService(
     @AppCoroutineScope private val appCoroutineScope: CoroutineScope,
 ) : EnterpriseService {
     private val cachedHomeservers = MutableStateFlow(listOf(DEFAULT_HOMESERVER))
-    private val cachedAllowedHosts = MutableStateFlow<Set<String>?>(null)
+    private val cachedAllowedHosts = MutableStateFlow(setOf(RegistryConfig.HOMESERVER))
 
     init {
         appCoroutineScope.launch {
@@ -49,7 +50,9 @@ class DefaultEnterpriseService(
         }
         appCoroutineScope.launch {
             runCatching { communityRegistryService.getServerWhitelist() }
-                .onSuccess { cachedAllowedHosts.value = it.toSet() }
+                .onSuccess { hosts ->
+                    if (hosts.isNotEmpty()) cachedAllowedHosts.value = hosts.toSet()
+                }
                 .onFailure { Timber.w(it, "CommunityRegistry: getServerWhitelist failed") }
         }
     }
@@ -61,9 +64,11 @@ class DefaultEnterpriseService(
     override fun defaultHomeserverList(): List<String> = cachedHomeservers.value
 
     override suspend fun isAllowedToConnectToHomeserver(homeserverUrl: String): Boolean {
-        val whitelist = cachedAllowedHosts.value ?: return true
-        val host = runCatching { URI(homeserverUrl).host }.getOrNull() ?: return false
-        return whitelist.any { allowed -> host == allowed || host.endsWith(".$allowed") }
+        val uri = runCatching { URI(homeserverUrl.ensureProtocol()) }.getOrNull() ?: return false
+        val host = uri.host?.lowercase() ?: return false
+        if (uri.scheme != "https" || uri.userInfo != null || uri.port !in setOf(-1, 443)) return false
+        if (uri.rawPath !in setOf("", "/") || uri.rawQuery != null || uri.rawFragment != null) return false
+        return cachedAllowedHosts.value.any { host == it || host == "matrix.$it" }
     }
 
     override suspend fun overrideBrandColor(sessionId: SessionId?, brandColor: String?) = Unit
@@ -86,6 +91,6 @@ class DefaultEnterpriseService(
     override fun getNoisyNotificationChannelId(sessionId: SessionId): String? = null
 
     private companion object {
-        const val DEFAULT_HOMESERVER = "https://pgram.im"
+        const val DEFAULT_HOMESERVER = "https://${RegistryConfig.HOMESERVER}"
     }
 }

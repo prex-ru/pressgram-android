@@ -466,6 +466,7 @@ private fun PressgramOnboardingButtons(
             modifier = Modifier.fillMaxWidth(),
         )
 
+        if (!state.canCreateAccount && !state.requiresInviteCode) return@ButtonColumnMolecule
         Column(
             modifier = Modifier
                 .fillMaxWidth()

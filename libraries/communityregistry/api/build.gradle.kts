@@ -1,3 +1,5 @@
+import extension.buildConfigFieldStr
+
 /*
  * Copyright 2026 Pressgram contributors.
  *
@@ -10,4 +12,15 @@ plugins {
 
 android {
     namespace = "io.element.android.libraries.communityregistry.api"
+    buildFeatures {
+        buildConfig = true
+    }
+    defaultConfig {
+        buildConfigFieldStr("HOMESERVER", "pgram.im")
+    }
+    buildTypes {
+        getByName("debug") {
+            buildConfigFieldStr("HOMESERVER", "x.pgram.im")
+        }
+    }
 }
