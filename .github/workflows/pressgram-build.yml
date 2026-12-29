@@ -26,17 +26,25 @@ jobs:
         run: |
           bash tools/pressgram/verify-source.sh | tee "$RUNNER_TEMP/sources.txt"
           echo "423cb469ccc0ecc31f0e4e1c309976198ccb734cdcbb7029d4bda0f18f57e8d9  gradle/wrapper/gradle-wrapper.jar" | sha256sum --check
+          mkdir -m 700 "$RUNNER_TEMP/pressgram-android"
+          echo "ANDROID_USER_HOME=$RUNNER_TEMP/pressgram-android" >> "$GITHUB_ENV"
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'build-tools;36.0.0'
         shell: bash
-      - name: Test and assemble without Firebase or store keys
+      - name: Test account selection, registration and encryption indicators
         run: |
-          ./gradlew --no-configuration-cache --max-workers=3 \
+          ./gradlew --no-daemon --no-configuration-cache --stacktrace --max-workers=2 -Pkotlin.incremental=false \
             :libraries:communityregistry:impl:testDebugUnitTest \
             :libraries:communityregistry:impl:testReleaseUnitTest \
             :features:enterprise:impl-foss:testDebugUnitTest \
             :features:roomdetails:impl:testDebugUnitTest --tests '*RoomDetailsStateTest' \
             :features:login:impl:testDebugUnitTest --tests '*OnboardingViewTest' \
-              --tests '*OnBoardingPresenterTest' --tests '*ServerDetailPresenterTest' \
+              --tests '*OnBoardingPresenterTest' --tests '*ServerDetailPresenterTest'
+      - name: Package the APKs with a dedicated Gradle process
+        run: |
+          df -h .
+          ./gradlew --no-daemon --no-configuration-cache --max-workers=2 --stacktrace \
+            '-Dorg.gradle.jvmargs=-Xmx8g -XX:+UseG1GC -Dfile.encoding=UTF-8' \
+            -Pkotlin.daemon.jvmargs=-Xmx3g -Pkotlin.incremental=false \
             :app:assembleFdroidDebug
       - name: Inspect the actual ARM64 APK
         run: |
